@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запрошення на весілля Анни та Олександра</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #fffdf9;
+    }
+
+    /* Розмите фото на фоні */
+    .blurred-bg {
+      position: fixed;
+      inset: -28px;
+      background-image: url('cover.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: blur(14px) brightness(0.72) saturate(1.08);
+      transform: scale(1.08);
+      z-index: -2;
+    }
+
+    /* Легка темна вуаль, щоб текст і конверт добре читалися */
+    .bg-veil {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 15, 0.32);
+      z-index: -1;
+    }
+
+    .invite-stage {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .invite-stage.opened {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .top-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 7vw, 38px);
+      font-weight: 600;
+      line-height: 1.2;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      margin-bottom: 28px;
+    }
+
+    /* Конверт */
+    .envelope-wrap {
+      width: min(330px, 84vw);
+      height: 215px;
+      position: relative;
+      perspective: 1100px;
+      margin-bottom: 22px;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #dfd0bc;
+      border-radius: 12px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .letter-inside {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8px;
+      height: 82%;
+      background: #fffdf9;
+      color: #2b2623;
+      border-radius: 8px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+      z-index: 2;
+    }
+
+    .letter-inside .mini-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9c7853;
+      margin-bottom: 6px;
+    }
+
+    .letter-inside .couple {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .envelope-sides {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 12px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-sides::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #ece0cf;
+      clip-path: polygon(0 0, 52% 55%, 0 100%);
+    }
+
+    .envelope-sides::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #e4d5c1;
+      clip-path: polygon(100% 0, 48% 55%, 100% 100%);
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: #e8dac7;
+      clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+      border-radius: 0 0 12px 12px;
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      background: #e5d6c2;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Кружечок, на який потрібно натиснути */
+    .circle-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 253, 249, 0.85);
+      background: radial-gradient(circle at 30% 30%, #b8564b, #853228);
+      color: #fffdf9;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, opacity 0.35s ease;
+    }
+
+    .circle-btn:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .circle-btn:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .envelope-wrap.open .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .envelope-wrap.open .circle-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+    }
+
+    .envelope-wrap.open .letter-inside {
+      transform: translateY(-92px);
+      z-index: 4;
+    }
+
+    .tap-hint {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 253, 249, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .after-open-note {
+      display: none;
+      text-align: center;
+      background: rgba(255, 253, 249, 0.92);
+      color: #2b2623;
+      padding: 28px 24px;
+      border-radius: 18px;
+      max-width: 360px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .after-open-note.visible {
+      display: block;
+    }
+
+    .after-open-note h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .after-open-note p {
+      font-size: 14px;
+      color: #6e655e;
+    }
+  </style>
+</head>
+<body>
+  <div class="blurred-bg" aria-hidden="true"></div>
+  <div class="bg-veil" aria-hidden="true"></div>
+
+  <div class="invite-stage" id="stage">
+    <div class="top-title">Запрошення на весілля<br />Анни та Олександра</div>
+
+    <div class="envelope-wrap" id="envelope">
+      <div class="envelope-back"></div>
+      <div class="letter-inside">
+        <div class="mini-label">З любов'ю</div>
+        <div class="couple">Анна &amp; Олександр</div>
+      </div>
+      <div class="envelope-sides"></div>
+      <div class="envelope-bottom"></div>
+      <div class="envelope-flap"></div>
+      <button type="button" class="circle-btn" id="open-circle" aria-label="Відкрити конверт">
+        Відкрити
+      </button>
+    </div>
+
+    <div class="tap-hint">Натисніть на кружечок</div>
+  </div>
+
+  <div class="after-open-note" id="opened-box">
+    <h2>Конверт відкрито</h2>
+    <p>Крок 1 готовий. Скажіть, що додаємо далі!</p>
+  </div>
+
+  <script>
+    const circleBtn = document.getElementById('open-circle');
+    const envelope = document.getElementById('envelope');
+    const stage = document.getElementById('stage');
+    const openedBox = document.getElementById('opened-box');
+
+    circleBtn.addEventListener('click', () => {
+      envelope.classList.add('open');
+
+      setTimeout(() => {
+        stage.classList.add('opened');
+      }, 950);
+
+      setTimeout(() => {
+        stage.style.display = 'none';
+        openedBox.classList.add('visible');
+      }, 1450);
+    });
+  </script>
+</body>
+</html>
